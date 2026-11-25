@@ -1,3 +1,4 @@
+using Game.Application.Common.Interfaces;
 using Game.Domain.Exceptions;
 using System.Net;
 using System.Text.Json;
@@ -20,7 +21,10 @@ public class GlobalExceptionHandlingMiddleware
         _logger = logger;
     }
 
-    public async Task InvokeAsync(HttpContext context)
+    public async Task InvokeAsync(
+        HttpContext context,
+        ISecurityAuditLogger auditLogger,
+        ISecurityMonitoringService monitoringService)
     {
         try
         {
@@ -28,14 +32,43 @@ public class GlobalExceptionHandlingMiddleware
         }
         catch (AGameEngineException domainEx)
         {
-            _logger.LogWarning(domainEx, "Доменний виняток [{Context}:{ErrorCode}]: {Message}", 
+            _logger.LogWarning(domainEx, "Доменний виняток [{Context}:{ErrorCode}]: {Message}",
                 domainEx.ContextCode, domainEx.ErrorCode, domainEx.Message);
+
+            var eventType = domainEx switch
+            {
+                LicenseViolationException    => "LICENSE_VIOLATION",
+                DataIntegrityViolationException => "INTEGRITY_VIOLATION",
+                ForbiddenActionException     => "ACCESS_DENIED_OBAC",
+                InvalidCredentialsException  => "AUTH_LOGIN_FAILED",
+                _                            => "DOMAIN_EXCEPTION"
+            };
+
+            auditLogger.LogEvent(new SecurityAuditEvent(
+                EventType: eventType,
+                Severity: AuditEventSeverity.Warning,
+                Outcome: "FAILURE",
+                Message: $"[{domainEx.ContextCode}:{domainEx.ErrorCode}] {domainEx.Message}",
+                FailureReason: domainEx.ErrorCode));
+
+            monitoringService.RecordSecurityEvent(eventType,
+                context.Connection.RemoteIpAddress?.ToString(), null);
 
             await HandleDomainExceptionAsync(context, domainEx);
         }
         catch (Exception ex)
         {
             _logger.LogError(ex, "Неперехоплена системна помилка: {Message}", ex.Message);
+
+            auditLogger.LogEvent(new SecurityAuditEvent(
+                EventType: "UNHANDLED_EXCEPTION",
+                Severity: AuditEventSeverity.Error,
+                Outcome: "FAILURE",
+                Message: ex.Message,
+                FailureReason: ex.GetType().Name));
+
+            monitoringService.RecordSecurityEvent("UNHANDLED_EXCEPTION",
+                context.Connection.RemoteIpAddress?.ToString(), null);
 
             await HandleGenericExceptionAsync(context);
         }

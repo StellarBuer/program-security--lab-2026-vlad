@@ -16,10 +16,12 @@ public record VerifyActionDto(string ActionPayload, string SessionKey, string Si
 public class IntegrityController : ControllerBase
 {
     private readonly IIntegrityService _integrityService;
+    private readonly ISecurityAuditLogger _auditLogger;
 
-    public IntegrityController(IIntegrityService integrityService)
+    public IntegrityController(IIntegrityService integrityService, ISecurityAuditLogger auditLogger)
     {
         _integrityService = integrityService;
+        _auditLogger = auditLogger;
     }
 
     /// <summary>
@@ -30,6 +32,13 @@ public class IntegrityController : ControllerBase
     {
         var canonicalConfig = "GridSize:5x5;MaxCharacters:4;PlacementZone:3x3;AllowedRoles:Player,Admin";
         var hash = _integrityService.ComputeSha256(canonicalConfig);
+
+        _auditLogger.LogEvent(new SecurityAuditEvent(
+            EventType: "INTEGRITY_CONFIG_SAMPLE_READ",
+            Severity: AuditEventSeverity.Information,
+            Outcome: "SUCCESS",
+            Message: "Еталонна конфігурація ігрового поля прочитана.",
+            TargetResource: "api/integrity/sample-config"));
 
         return Ok(new
         {
@@ -48,8 +57,22 @@ public class IntegrityController : ControllerBase
 
         if (!isValid)
         {
+            _auditLogger.LogEvent(new SecurityAuditEvent(
+                EventType: "INTEGRITY_CONFIG_VERIFY_FAILED",
+                Severity: AuditEventSeverity.Warning,
+                Outcome: "FAILURE",
+                Message: "Невідповідність контрольної суми конфігурації — можлива підробка.",
+                TargetResource: "api/integrity/verify-config",
+                FailureReason: "SHA256_MISMATCH"));
             throw new DataIntegrityViolationException("Невідповідність контрольної суми: конфігурація була модифікована або пошкоджена.");
         }
+
+        _auditLogger.LogEvent(new SecurityAuditEvent(
+            EventType: "INTEGRITY_CONFIG_VERIFY_SUCCESS",
+            Severity: AuditEventSeverity.Information,
+            Outcome: "SUCCESS",
+            Message: "Цілісність конфігурації підтверджена.",
+            TargetResource: "api/integrity/verify-config"));
 
         return Ok(new { Status = "Valid", Message = "Цілісність конфігурації успішно підтверджено." });
     }
@@ -61,6 +84,13 @@ public class IntegrityController : ControllerBase
     public IActionResult SignAction([FromBody] SignActionDto request)
     {
         var signature = _integrityService.ComputeHmacSha256(request.ActionPayload, request.SessionKey);
+
+        _auditLogger.LogEvent(new SecurityAuditEvent(
+            EventType: "INTEGRITY_ACTION_SIGNED",
+            Severity: AuditEventSeverity.Information,
+            Outcome: "SUCCESS",
+            Message: $"HMAC-SHA256 підпис дії гравця згенерований.",
+            TargetResource: "api/integrity/sign-action"));
 
         return Ok(new
         {
@@ -79,8 +109,22 @@ public class IntegrityController : ControllerBase
 
         if (!isValid)
         {
+            _auditLogger.LogEvent(new SecurityAuditEvent(
+                EventType: "INTEGRITY_ACTION_VERIFY_FAILED",
+                Severity: AuditEventSeverity.Warning,
+                Outcome: "FAILURE",
+                Message: "HMAC-підпис дії не збігається — можлива підробка або replay-атака.",
+                TargetResource: "api/integrity/verify-action",
+                FailureReason: "HMAC_MISMATCH"));
             throw new DataIntegrityViolationException("Помилка автентичності: підпис дії не збігається. Можливо спроба підробки або атака повторного відтворення.");
         }
+
+        _auditLogger.LogEvent(new SecurityAuditEvent(
+            EventType: "INTEGRITY_ACTION_VERIFY_SUCCESS",
+            Severity: AuditEventSeverity.Information,
+            Outcome: "SUCCESS",
+            Message: "HMAC-підпис дії гравця верифіковано.",
+            TargetResource: "api/integrity/verify-action"));
 
         return Ok(new { Status = "Valid", Message = "Автентичність та цілісність дії гравця підтверджено." });
     }

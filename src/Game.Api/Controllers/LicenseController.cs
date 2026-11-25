@@ -16,11 +16,13 @@ public class LicenseController : ControllerBase
 {
     private readonly ILicenseService _licenseService;
     private readonly ILogger<LicenseController> _logger;
+    private readonly ISecurityAuditLogger _auditLogger;
 
-    public LicenseController(ILicenseService licenseService, ILogger<LicenseController> logger)
+    public LicenseController(ILicenseService licenseService, ILogger<LicenseController> logger, ISecurityAuditLogger auditLogger)
     {
         _licenseService = licenseService;
         _logger = logger;
+        _auditLogger = auditLogger;
     }
 
     /// <summary>
@@ -35,6 +37,13 @@ public class LicenseController : ControllerBase
         var signature = Convert.FromBase64String(signatureBase64);
 
         var licenseData = _licenseService.LoadAndVerifyLicense(licenseJson, signature);
+
+        _auditLogger.LogEvent(new SecurityAuditEvent(
+            EventType: "LICENSE_INFO_READ",
+            Severity: AuditEventSeverity.Information,
+            Outcome: "SUCCESS",
+            Message: $"Інформація про ліцензію {licenseData.LicenseId} прочитана.",
+            TargetResource: "api/license/info"));
 
         return Ok(new
         {
@@ -81,11 +90,26 @@ public class LicenseController : ControllerBase
         if (!isValid)
         {
             _logger.LogWarning("License signature verification FAILED. Possible tampering detected.");
+            _auditLogger.LogEvent(new SecurityAuditEvent(
+                EventType: "LICENSE_VERIFY_FAILED",
+                Severity: AuditEventSeverity.Warning,
+                Outcome: "FAILURE",
+                Message: "Перевірка підпису ліцензії провалена — можлива підробка.",
+                TargetResource: "api/license/verify",
+                FailureReason: "SIGNATURE_INVALID"));
             throw new LicenseViolationException(
                 "Недійсний цифровий підпис ліцензії. Файл ліцензії був модифікований або підмінений.");
         }
 
         var licenseData = _licenseService.LoadAndVerifyLicense(request.LicenseJson, signature);
+
+        _auditLogger.LogEvent(new SecurityAuditEvent(
+            EventType: "LICENSE_VERIFY_SUCCESS",
+            Severity: AuditEventSeverity.Information,
+            Outcome: "SUCCESS",
+            Message: $"Підпис ліцензії {licenseData.LicenseId} успішно верифіковано.",
+            TargetResource: "api/license/verify"));
+
         return Ok(new
         {
             Status = "Valid",
@@ -108,6 +132,14 @@ public class LicenseController : ControllerBase
         var licenseData = _licenseService.LoadAndVerifyLicense(licenseJson, signature);
 
         var allowed = _licenseService.IsFeatureAllowed(licenseData, featureName);
+
+        _auditLogger.LogEvent(new SecurityAuditEvent(
+            EventType: "LICENSE_FEATURE_CHECKED",
+            Severity: AuditEventSeverity.Information,
+            Outcome: allowed ? "SUCCESS" : "DENIED",
+            Message: $"Перевірка функції '{featureName}': {(allowed ? "дозволена" : "не дозволена")} ліцензією {licenseData.Model}.",
+            TargetResource: $"api/license/feature/{featureName}"));
+
         return Ok(new
         {
             Feature = featureName,

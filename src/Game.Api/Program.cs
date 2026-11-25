@@ -2,6 +2,8 @@ using System.Text;
 using Game.Api.Middleware;
 using Game.Application.Common.Interfaces;
 using Game.Application.Identity.Services;
+using Game.Infrastructure.Logging;
+using Game.Infrastructure.Monitoring;
 using Game.Infrastructure.Persistence;
 using Game.Infrastructure.Persistence.Repositories;
 using Game.Infrastructure.Security;
@@ -29,6 +31,12 @@ builder.Services.AddSingleton<ITokenService, JwtTokenService>();
 // Доступ до HttpContext для CurrentUserService (RBAC/OBAC)
 builder.Services.AddHttpContextAccessor();
 builder.Services.AddScoped<ICurrentUserService, CurrentUserService>();
+
+// Security audit & monitoring (нові сервіси ЛР-12)
+builder.Services.AddScoped<IRequestContext, HttpRequestContext>();
+builder.Services.AddSingleton<ISecurityAuditLogger, StructuredSecurityAuditLogger>();
+builder.Services.AddSingleton<ISecurityMonitoringService>(
+    new InMemorySecurityMonitoringService(new MonitoringOptions()));
 
 // 2. Шар застосунку (Use Cases, Services)
 builder.Services.AddScoped<IAuthService, AuthService>();
@@ -98,6 +106,9 @@ var app = builder.Build();
 
 // 6. Глобальний обробник винятків
 app.UseMiddleware<GlobalExceptionHandlingMiddleware>();
+
+// 7. Middleware журналювання безпеки та кореляції запитів
+app.UseMiddleware<SecurityLoggingMiddleware>();
 
 if (app.Environment.IsDevelopment())
 {

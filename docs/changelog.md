@@ -2,6 +2,36 @@
 
 Усі висвітлені зміни у документації та архітектурі проєкту фіксуються у цьому файлі.
 
+## [2026-11-24] [FEAT] Впровадження системи структурованого журналювання та моніторингу безпеки
+- **Шар застосунку (`Game.Application`):**
+  - Додано порт `ISecurityAuditLogger` із моделлю події `SecurityAuditEvent` (EventType, Severity, Outcome, ActorUserId, MaskedEmail, TargetResource, FailureReason, Metadata).
+  - Додано перелік `AuditEventSeverity` (Debug, Information, Warning, Error, Critical).
+  - Додано порт `IRequestContext` (CorrelationId, ClientIp, UserAgent, HttpMethod, RequestPath) для кореляції подій між шарами.
+  - Додано порт `ISecurityMonitoringService` із методами RecordHttpRequest, RecordSecurityEvent, GetSnapshot.
+  - Додано реєстр кодів подій `SecurityEventTypes` із константами для всіх критичних точок аудиту.
+  - Додано `SensitiveDataMasker` для маскування PII у журналах (MaskEmail, SanitizeValue, IsSensitiveFieldName).
+  - Додано DTO `MonitoringAlertDto` та `MonitoringSnapshotDto` для зведеного знімку метрик.
+  - Оновлено `AuthService` для повноцінного аудиту: AUTH_LOGIN_FAILED/SUCCESS, AUTH_REGISTER_*, ACCESS_DENIED_OBAC/RBAC.
+- **Шар інфраструктури (`Game.Infrastructure`):**
+  - Реалізовано `StructuredSecurityAuditLogger` на базі `ILogger<T>` та `IRequestContext`.
+  - Реалізовано `InMemorySecurityMonitoringService` із потокобезпечними лічильниками та ковзним вікном виявлення аномалій: BRUTE_FORCE_SUSPECTED (≥5 login fail/60s/IP), ACCESS_ANOMALY (≥5 denied/60s), ERROR_SPIKE (≥3 5xx/60s).
+  - Додано `HttpRequestContext` — реалізацію `IRequestContext` через `IHttpContextAccessor`.
+  - Оновлено `MonitoringOptions` із роздільними порогами та вікнами для кожного типу детекції.
+- **Презентаційний шар (`Game.Api`):**
+  - Додано `SecurityLoggingMiddleware` — CorrelationId injection, timing, JWT 401 audit, виклик RecordHttpRequest.
+  - Оновлено `GlobalExceptionHandlingMiddleware` — аудит всіх доменних та системних винятків через `ISecurityAuditLogger` і `ISecurityMonitoringService`.
+  - Додано `MonitoringController` (`GET /api/security/monitoring`, AdminOnly) — повертає знімок метрик + DB health.
+  - Оновлено `IntegrityController` — аудит INTEGRITY_CONFIG_SAMPLE_READ, INTEGRITY_CONFIG_VERIFY_*, INTEGRITY_ACTION_SIGNED, INTEGRITY_ACTION_VERIFY_*.
+  - Оновлено `LicenseController` — аудит LICENSE_INFO_READ, LICENSE_VERIFY_*, LICENSE_FEATURE_CHECKED.
+  - Оновлено `HealthController` — перевірка БД через `CanConnectAsync` та зведений статус.
+  - Оновлено `Program.cs` — реєстрація `IRequestContext`, `ISecurityAuditLogger`, `ISecurityMonitoringService`; підключення `SecurityLoggingMiddleware`.
+
+## [2026-11-24] [DOCS] Декларування політики журналювання та моніторингу безпеки
+- **Політика безпеки (`security_policy.md`):**
+  - Додано розділ 4.6 «Logging and Security Monitoring Policy».
+- **Модель загроз (`thread_model.md`):**
+  - Оновлено рядки R (Repudiation) та D (DoS): нейтралізацію задокументовано через структуроване аудит-журналювання та автоматичний моніторинг аномалій.
+
 ## [2026-11-16] [FEAT] Впровадження методів протидії реверсивній інженерії (Anti-Reverse Engineering)
 - **Клієнтський шар (`Game.ConsoleClient`):**
   - Створено клас `ObfuscatedStrings` для приховування чутливих рядків (API URL, назви моделі Freeware, параметрів фіч) за допомогою XOR-маскування байтів.

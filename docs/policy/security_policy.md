@@ -113,6 +113,35 @@
 - **Криптографія:** Паролі користувачів хешуються із застосуванням криптографічно стійких алгоритмів з солюванням (наприклад, ASP.NET Core PasswordHasher / Argon2/BCrypt)[cite: 16, 19].
 - **Обробка помилок:** Системні винятки та помилки бази даних перехоплюються на рівні API та не розкривають внутрішню структуру стеку чи таблиць БД. Усі помилки успадковуються від базового `AGameEngineException`[cite: 15, 16].
 
+## 4.6. Logging and Security Monitoring Policy (Журналювання та моніторинг безпеки)
+
+### 4.6.1. Принципи журналювання
+- **Структуроване аудит-журналювання:** усі критичні операції (аутентифікація, авторизація, цілісність, ліцензія, системні помилки) фіксуються через `ISecurityAuditLogger` із стандартизованою структурою `SecurityAuditEvent` (EventType, Severity, Outcome, CorrelationId, ActorUserId, MaskedEmail, TargetResource, FailureReason).
+- **Заборона реєстрації PII у відкритому вигляді:** email-адреси маскуються через `SensitiveDataMasker.MaskEmail` перед записом у журнал. Паролі, JWT-токени та ключі шифрування ніколи не потрапляють у журнали.
+- **Кореляція подій:** кожен HTTP-запит отримує унікальний `CorrelationId` (UUID16) через `SecurityLoggingMiddleware`, який передається через `IRequestContext` у всі шари системи. Значення повертається клієнту у заголовку `X-Correlation-ID`.
+- **Незаперечність (Non-repudiation):** усі дії, що мають наслідки для безпеки (успішний/провалений вхід, зміна ресурсів, виявлення вторгнення), фіксуються з міткою часу UTC та ідентифікатором актора.
+
+### 4.6.2. Коди подій аудиту
+| Код події | Контекст | Рівень |
+|---|---|---|
+| AUTH_LOGIN_SUCCESS / AUTH_LOGIN_FAILED | Аутентифікація | Info / Warning |
+| AUTH_REGISTER_SUCCESS / AUTH_REGISTER_REJECTED | Реєстрація | Info / Warning |
+| ACCESS_DENIED_RBAC / ACCESS_DENIED_OBAC | Авторизація | Warning |
+| JWT_AUTH_FAILED | JWT middleware | Warning |
+| INTEGRITY_CONFIG_VERIFY_* / INTEGRITY_ACTION_VERIFY_* | Цілісність | Info / Warning |
+| LICENSE_VERIFY_* / LICENSE_FEATURE_CHECKED | Ліцензія | Info / Warning |
+| DOMAIN_EXCEPTION / UNHANDLED_EXCEPTION | Обробка помилок | Warning / Error |
+
+### 4.6.3. Правила моніторингу (ковзне вікно)
+`InMemorySecurityMonitoringService` автоматично генерує алерти при перевищенні порогів у ковзному вікні (60 секунд):
+- **BRUTE_FORCE_SUSPECTED:** ≥ 5 подій `AUTH_LOGIN_FAILED` з одного IP за 60 с.
+- **ACCESS_ANOMALY:** ≥ 5 подій `ACCESS_DENIED_*` для одного актора/IP за 60 с.
+- **ERROR_SPIKE:** ≥ 3 подій `UNHANDLED_EXCEPTION` / HTTP 5xx за 60 с.
+
+### 4.6.4. Ендпоінт моніторингу
+`GET /api/security/monitoring` доступний лише ролі `Admin`. Повертає `MonitoringSnapshotDto` з лічильниками подій, середньою затримкою, статусом БД та останніми алертами (до 20).
+
+
 ## 7. Security Verification
 - Юніт-тести (xUnit) покривають 100% бізнес-правил доменного шару (розрахунок ходів у бойовій сітці 5x5, перевірка інваріантів)[cite: 16, 19].
 - Перевірка статичним аналізатором коду перед кожним релізом.
