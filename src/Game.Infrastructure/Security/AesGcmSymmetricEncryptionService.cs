@@ -33,7 +33,12 @@ public class AesGcmSymmetricEncryptionService : ISymmetricEncryptionService
         }
         else
         {
-            // Fallback детермінований ключ для локальної розробки, якщо не вказано в appsettings
+            var env = Environment.GetEnvironmentVariable("ASPNETCORE_ENVIRONMENT");
+            if (string.Equals(env, "Production", StringComparison.OrdinalIgnoreCase))
+            {
+                throw new InvalidOperationException("Критична помилка конфігурації: ключ шифрування Security:Encryption:Key обов'язковий у середовищі Production.");
+            }
+            // Fallback детермінований ключ лише для локальної розробки (Development)
             _key = SHA256.HashData(Encoding.UTF8.GetBytes("TacticsGameEngineDefaultDevelopmentMasterKey2026!"));
         }
     }

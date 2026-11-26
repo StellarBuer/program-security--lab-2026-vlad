@@ -9,4 +9,10 @@ obj/
 *.db-wal
 ЛР-*/
 *.docx
+backups/
+publish/
+release_artifacts/
+*.zip
+*.tar.gz
+
 

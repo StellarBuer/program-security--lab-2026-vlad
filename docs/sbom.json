@@ -1,0 +1,143 @@
+{
+  "bomFormat": "CycloneDX",
+  "specVersion": "1.5",
+  "serialNumber": "urn:uuid:1026b3a1-e4e5-4c0a-8d7a-202611260001",
+  "version": 1,
+  "metadata": {
+    "timestamp": "2026-11-26T20:15:00Z",
+    "component": {
+      "type": "application",
+      "name": "Tactics Game Engine",
+      "version": "1.0.0",
+      "description": "Захищений серверний та клієнтський рушій покрокової тактичної гри (.NET 10, Clean Architecture)",
+      "licenses": [
+        {
+          "license": {
+            "name": "Freeware (RSA-PSS Licensed)"
+          }
+        }
+      ],
+      "author": "Откидач Владислав (КБЗІ-23-1, Варіант 10)"
+    }
+  },
+  "components": [
+    {
+      "type": "library",
+      "name": "Microsoft.AspNetCore.Authentication.JwtBearer",
+      "version": "10.0.14",
+      "purl": "pkg:nuget/Microsoft.AspNetCore.Authentication.JwtBearer@10.0.14",
+      "license": "MIT",
+      "scope": "required"
+    },
+    {
+      "type": "library",
+      "name": "Microsoft.AspNetCore.OpenApi",
+      "version": "10.0.14",
+      "purl": "pkg:nuget/Microsoft.AspNetCore.OpenApi@10.0.14",
+      "license": "MIT",
+      "scope": "required"
+    },
+    {
+      "type": "library",
+      "name": "Microsoft.EntityFrameworkCore.Sqlite",
+      "version": "10.0.14",
+      "purl": "pkg:nuget/Microsoft.EntityFrameworkCore.Sqlite@10.0.14",
+      "license": "MIT",
+      "scope": "required"
+    },
+    {
+      "type": "library",
+      "name": "Microsoft.EntityFrameworkCore.Design",
+      "version": "10.0.14",
+      "purl": "pkg:nuget/Microsoft.EntityFrameworkCore.Design@10.0.14",
+      "license": "MIT",
+      "scope": "optional"
+    },
+    {
+      "type": "library",
+      "name": "BCrypt.Net-Next",
+      "version": "4.2.0",
+      "purl": "pkg:nuget/BCrypt.Net-Next@4.2.0",
+      "license": "MIT",
+      "scope": "required"
+    },
+    {
+      "type": "library",
+      "name": "System.IdentityModel.Tokens.Jwt",
+      "version": "8.19.2",
+      "purl": "pkg:nuget/System.IdentityModel.Tokens.Jwt@8.19.2",
+      "license": "MIT",
+      "scope": "required"
+    },
+    {
+      "type": "library",
+      "name": "Microsoft.IdentityModel.Tokens",
+      "version": "8.19.2",
+      "purl": "pkg:nuget/Microsoft.IdentityModel.Tokens@8.19.2",
+      "license": "MIT",
+      "scope": "required"
+    },
+    {
+      "type": "library",
+      "name": "Microsoft.IdentityModel.JsonWebTokens",
+      "version": "8.19.2",
+      "purl": "pkg:nuget/Microsoft.IdentityModel.JsonWebTokens@8.19.2",
+      "license": "MIT",
+      "scope": "required"
+    },
+    {
+      "type": "library",
+      "name": "Swashbuckle.AspNetCore",
+      "version": "10.3.1",
+      "purl": "pkg:nuget/Swashbuckle.AspNetCore@10.3.1",
+      "license": "MIT",
+      "scope": "optional"
+    },
+    {
+      "type": "library",
+      "name": "Microsoft.AspNetCore.Http.Abstractions",
+      "version": "2.3.0",
+      "purl": "pkg:nuget/Microsoft.AspNetCore.Http.Abstractions@2.3.0",
+      "license": "MIT",
+      "scope": "required"
+    },
+    {
+      "type": "library",
+      "name": "Microsoft.Bcl.Cryptography",
+      "version": "10.0.2",
+      "purl": "pkg:nuget/Microsoft.Bcl.Cryptography@10.0.2",
+      "license": "MIT",
+      "scope": "required"
+    },
+    {
+      "type": "library",
+      "name": "Microsoft.Data.Sqlite.Core",
+      "version": "10.0.14",
+      "purl": "pkg:nuget/Microsoft.Data.Sqlite.Core@10.0.14",
+      "license": "MIT",
+      "scope": "required"
+    },
+    {
+      "type": "library",
+      "name": "SQLitePCLRaw.bundle_e_sqlite3",
+      "version": "2.1.13",
+      "purl": "pkg:nuget/SQLitePCLRaw.bundle_e_sqlite3@2.1.13",
+      "license": "Apache-2.0",
+      "scope": "required"
+    },
+    {
+      "type": "library",
+      "name": "Newtonsoft.Json",
+      "version": "13.0.4",
+      "purl": "pkg:nuget/Newtonsoft.Json@13.0.4",
+      "license": "MIT",
+      "scope": "required"
+    }
+  ],
+  "vulnerabilityAudit": {
+    "auditedAt": "2026-11-26T20:15:00Z",
+    "tool": "dotnet list package --vulnerable --include-transitive",
+    "vulnerablePackagesCount": 0,
+    "status": "CLEAN"
+  }
+}

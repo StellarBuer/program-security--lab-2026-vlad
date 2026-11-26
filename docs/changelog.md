@@ -2,6 +2,23 @@
 
 Усі висвітлені зміни у документації та архітектурі проєкту фіксуються у цьому файлі.
 
+## [v1.0.0] - 2026-11-26 [RELEASE] Підготовка до релізу, резервне копіювання та LTS-підтримка
+- **Резервне копіювання та аварійне відновлення (`tools/`):**
+  - Реалізовано утиліту `tools/backup_restore_manager.py` для онлайн-резервування SQLite (`game.db`), ліцензій RSA-PSS та конфігурацій.
+  - Впроваджено перевірку цілісності через `manifest.json`, контрольні суми SHA-256 та логічний контроль `PRAGMA integrity_check;`.
+  - Проведено успішне моделювання аварійної втрати даних (`simulate`) із підтвердженням RPO ≤ 15 хв та RTO ≤ 30 хв.
+- **Перевірка готовності до релізу (Pre-Release Security Hardening):**
+  - Очищено `src/Game.Api/appsettings.json` від захардкоджених секретів; секрети розробки ізольовано в `appsettings.Development.json`.
+  - Додано робочу конфігурацію `src/Game.Api/appsettings.Production.json` із обмеженим `AllowedHosts` та передаванням секретів через змінні середовища.
+  - Запроваджено політику *Fail-Closed* у `AesGcmSymmetricEncryptionService` та `HmacBlindIndexService` при відсутності ключів у середовищі `Production`.
+  - Додано `UseHsts()` для `Production` у `Program.cs`, виправлено DI-життєвий цикл `ISecurityAuditLogger` (`Scoped` замість `Singleton` для коректного споживання `IRequestContext`), а демонстраційний маршрут `POST /api/e2ee/simulate` у `E2EEController` заблоковано поза `Development`.
+  - Призначено версію `1.0.0` (SemVer) у файлах проєктів `.csproj`.
+  - Проведено аудит залежностей (`dotnet list package --vulnerable --include-transitive`: 0 вразливих пакетів) та сформовано SBOM у форматі CycloneDX 1.5 (`docs/sbom.json`).
+  - Сформовано релізний артефакт `TacticsGameEngine-v1.0.0.zip` (SHA-256: `1E0907EB6EB63D09089F069A4EDD20E7E38F2044968E47CD344BFC4550920BD0`).
+- **Політика безпеки та підтримки (`security_policy.md`):**
+  - Додано Розділ 5 «Backup and Disaster Recovery Policy» (правило 3-2-1, ротація GFS, RPO/RTO).
+  - Додано Розділ 6 «Release Readiness and Long-Term Support» (правила формування релізів, SLA усунення вразливостей, план відкату, активна підтримка `v1.x` 12+6 міс. та процедура EOL).
+
 ## [2026-11-26] [FEAT] Впровадження наскрізного шифрування (E2EE) на базі ECDH (NIST P-256) та AES-256-GCM
 - **Доменний шар (`Game.Domain`):**
   - Створено сутність `EncryptedTacticalMessage` для представлення E2EE-пакета (SenderId, RecipientId, SenderPublicKeyBase64, NonceBase64, CiphertextBase64, TagBase64, TimestampUtc).

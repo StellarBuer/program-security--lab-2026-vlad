@@ -36,7 +36,7 @@ builder.Services.AddScoped<ICurrentUserService, CurrentUserService>();
 
 // Security audit & monitoring (нові сервіси ЛР-12)
 builder.Services.AddScoped<IRequestContext, HttpRequestContext>();
-builder.Services.AddSingleton<ISecurityAuditLogger, StructuredSecurityAuditLogger>();
+builder.Services.AddScoped<ISecurityAuditLogger, StructuredSecurityAuditLogger>();
 builder.Services.AddSingleton<ISecurityMonitoringService>(
     new InMemorySecurityMonitoringService(new MonitoringOptions()));
 
@@ -116,6 +116,10 @@ if (app.Environment.IsDevelopment())
 {
     app.UseSwagger();
     app.UseSwaggerUI();
+}
+else
+{
+    app.UseHsts();
 }
 
 app.UseHttpsRedirection();

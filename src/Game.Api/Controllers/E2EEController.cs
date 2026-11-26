@@ -26,11 +26,13 @@ public class E2EEController : ControllerBase
 {
     private readonly IE2EEService _e2eeService;
     private readonly ISecurityAuditLogger _auditLogger;
+    private readonly IWebHostEnvironment _env;
 
-    public E2EEController(IE2EEService e2eeService, ISecurityAuditLogger auditLogger)
+    public E2EEController(IE2EEService e2eeService, ISecurityAuditLogger auditLogger, IWebHostEnvironment env)
     {
         _e2eeService = e2eeService;
         _auditLogger = auditLogger;
+        _env = env;
     }
 
     /// <summary>
@@ -88,6 +90,11 @@ public class E2EEController : ControllerBase
     [HttpPost("simulate")]
     public ActionResult<E2EESimulationResultDto> Simulate([FromBody] SimulateE2EERequest? request)
     {
+        if (!_env.IsDevelopment())
+        {
+            return NotFound(new { message = "Демонстраційний маршрут вимкнено у робочому середовищі (Production)." });
+        }
+
         string messageText = request?.CustomMessage ?? 
             "ТАЄМНИЙ НАКАЗ ШТАБУ #10: Атака на опорний пункт B-4 о 04:00. Використати димову завісу. Пароль: ПЕРЕМОГА_2026";
 

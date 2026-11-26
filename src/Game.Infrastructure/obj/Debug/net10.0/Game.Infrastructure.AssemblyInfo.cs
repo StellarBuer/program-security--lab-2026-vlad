@@ -13,7 +13,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("Game.Infrastructure")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+79b11b859363171ee620d7d95805dab4710f1f09")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+fee4e5b7bfbe09f0f06e836e5d9e914a2c46ea2a")]
 [assembly: System.Reflection.AssemblyProductAttribute("Game.Infrastructure")]
 [assembly: System.Reflection.AssemblyTitleAttribute("Game.Infrastructure")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]

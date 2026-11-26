@@ -10,11 +10,11 @@
 using System;
 using System.Reflection;
 
-[assembly: System.Reflection.AssemblyCompanyAttribute("Game.ConsoleClient")]
+[assembly: System.Reflection.AssemblyCompanyAttribute("Vladyslav Otkydach")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+79b11b859363171ee620d7d95805dab4710f1f09")]
-[assembly: System.Reflection.AssemblyProductAttribute("Game.ConsoleClient")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+fee4e5b7bfbe09f0f06e836e5d9e914a2c46ea2a")]
+[assembly: System.Reflection.AssemblyProductAttribute("Tactics Game Engine Console Client")]
 [assembly: System.Reflection.AssemblyTitleAttribute("Game.ConsoleClient")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]
 
