@@ -20,6 +20,8 @@ builder.Services.AddSingleton<ISymmetricEncryptionService, AesGcmSymmetricEncryp
 builder.Services.AddSingleton<IBlindIndexService, HmacBlindIndexService>();
 builder.Services.AddSingleton<IIntegrityService, IntegrityService>();
 builder.Services.AddSingleton<ILicenseService, RsaPssLicenseService>();
+// Наскрізне шифрування (E2EE на базі ECDH P-256 + AES-256-GCM для ЛР 13-14)
+builder.Services.AddSingleton<IE2EEService, E2EEService>();
 
 builder.Services.AddDbContext<GameDbContext>(options =>
     options.UseSqlite(builder.Configuration.GetConnectionString("DefaultConnection")));

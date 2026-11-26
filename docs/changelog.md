@@ -2,7 +2,29 @@
 
 Усі висвітлені зміни у документації та архітектурі проєкту фіксуються у цьому файлі.
 
+## [2026-11-26] [FEAT] Впровадження наскрізного шифрування (E2EE) на базі ECDH (NIST P-256) та AES-256-GCM
+- **Доменний шар (`Game.Domain`):**
+  - Створено сутність `EncryptedTacticalMessage` для представлення E2EE-пакета (SenderId, RecipientId, SenderPublicKeyBase64, NonceBase64, CiphertextBase64, TagBase64, TimestampUtc).
+- **Шар застосунку (`Game.Application`):**
+  - Додано інтерфейс `IE2EEService` із методами генерації ключів `GenerateKeyPair`, узгодження спільного секрету `DeriveSharedKey`, шифрування `EncryptMessage`, дешифрування `DecryptMessage` та демонстраційної симуляції `SimulatePeerToPeerExchange`.
+  - Додано DTO моделі `E2EEKeyPairDto`, `E2EEMessageDto`, `E2EESimulationResultDto`.
+- **Шар інфраструктури (`Game.Infrastructure`):**
+  - Реалізовано `E2EEService` з використанням асиметричного узгодження ключів `ECDiffieHellman` на еліптичній кривій NIST P-256 (secp256r1) та KDF на основі `HKDF.DeriveKey` (SHA-256).
+  - Реалізовано симетричне автентифіковане шифрування корисного навантаження через `AesGcm` (256-бітний ключ, 96-бітний унікальний Nonce, 128-бітний автентифікаційний тег цілісності).
+- **Презентаційний шар API (`Game.Api`):**
+  - Створено `E2EEController` (`POST /api/e2ee/keys/generate`, `POST /api/e2ee/relay`, `POST /api/e2ee/simulate`).
+  - Сервер виступає виключно як транзитний ретранслятор (Blind Relay), не має доступу до приватних ключів клієнтів і технічно позбавлений можливості переглядати відкритий текст.
+  - Усі операції ретрансляції фіксуються у підсистемі аудиту через `ISecurityAuditLogger` (`E2EE_MESSAGE_RELAYED`, `E2EE_SIMULATION_SUCCESS`).
+  - Зареєстровано `IE2EEService` в контейнері DI (`Program.cs`).
+- **Клієнтський застосунок (`Game.ConsoleClient`):**
+  - Реалізовано режим демонстрації наскрізного шифрування (`dotnet run -- --e2ee`), що перевіряє генерацію ключів, узгодження секрету, шифрування наказу штабу, передавання через сервер та відхилення підробленого шифротексту через невідповідність тегу GCM.
+
+## [2026-11-26] [DOCS] Декларування політики наскрізного шифрування (E2EE)
+- **Політика безпеки (`security_policy.md`):**
+  - Додано розділ 4.7 "End-to-End Encryption (E2EE) Protocol (Наскрізне шифрування даних)": формалізовано вимоги до P2P захисту тактичних наказів, модель недовіреного сервера (Blind Relay) та контроль цілісності AES-GCM.
+
 ## [2026-11-24] [FEAT] Впровадження системи структурованого журналювання та моніторингу безпеки
+
 - **Шар застосунку (`Game.Application`):**
   - Додано порт `ISecurityAuditLogger` із моделлю події `SecurityAuditEvent` (EventType, Severity, Outcome, ActorUserId, MaskedEmail, TargetResource, FailureReason, Metadata).
   - Додано перелік `AuditEventSeverity` (Debug, Information, Warning, Error, Critical).

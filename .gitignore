@@ -1,0 +1,12 @@
+.vs/
+__pycache__/
+*.pyc
+*.user
+*.suo
+bin/
+obj/
+*.db-shm
+*.db-wal
+ЛР-*/
+*.docx
+
